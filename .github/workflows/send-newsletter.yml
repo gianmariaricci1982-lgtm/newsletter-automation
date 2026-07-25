@@ -1,0 +1,42 @@
+name: Send Newsletter
+
+on:
+  push:
+    paths:
+      - 'newsletter/latest.json'
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send via Brevo
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+
+          with open('newsletter/latest.json') as f:
+              data = json.load(f)
+
+          payload = {
+              "sender": {"name": "BSea Solutions Newsletter", "email": "gr@bseasolutions.com"},
+              "to": [{"email": e} for e in data["to"]],
+              "subject": data["subject"],
+              "htmlContent": data["html"],
+          }
+
+          req = urllib.request.Request(
+              "https://api.brevo.com/v3/smtp/email",
+              data=json.dumps(payload).encode(),
+              headers={
+                  "accept": "application/json",
+                  "content-type": "application/json",
+                  "api-key": os.environ["BREVO_API_KEY"],
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              print(resp.status, resp.read().decode())
+          PYEOF
