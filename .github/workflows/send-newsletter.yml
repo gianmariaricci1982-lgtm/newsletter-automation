@@ -20,9 +20,12 @@ jobs:
           with open('newsletter/latest.json') as f:
               data = json.load(f)
 
+          sender_email = "gr@bseasolutions.com"
+
           payload = {
-              "sender": {"name": "BSea Solutions Newsletter", "email": "gr@bseasolutions.com"},
-              "to": [{"email": e} for e in data["to"]],
+              "sender": {"name": "BSea Solutions Newsletter", "email": sender_email},
+              "to": [{"email": sender_email}],
+              "bcc": [{"email": e} for e in data["to"]],
               "subject": data["subject"],
               "htmlContent": data["html"],
           }
